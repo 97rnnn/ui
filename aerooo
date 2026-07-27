@@ -80,8 +80,8 @@ function Library:New(config)
 	local mainW, mainH
 
 	if isMobile then
-		local scaleX = (screenW * 0.90) / baseW
-		local scaleY = (screenH * 0.82) / baseH
+		local scaleX = (screenW * 0.94) / baseW
+		local scaleY = (screenH * 0.88) / baseH
 		local scale = math.min(scaleX, scaleY, 1)
 		mainW = math.floor(baseW * scale)
 		mainH = math.floor(baseH * scale)
@@ -274,15 +274,23 @@ function Library:New(config)
 		Create("UIStroke", {Color = THEME.AccentSoft, Thickness = 1, Transparency = 0.35})
 	})
 
-	self.TabHolder = Create("Frame", {
+	self.TabHolder = Create("ScrollingFrame", {
 		Size = UDim2.new(1, 0, 1, 0),
 		BackgroundTransparency = 1,
+		ScrollBarThickness = 0,
+		CanvasSize = UDim2.new(0, 0, 0, 0),
+		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ZIndex = 13,
 		Parent = self.Sidebar
 	}, {
 		Create("UIListLayout", {Padding = UDim.new(0, 5)}),
 		Create("UIPadding", {PaddingTop = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8)})
 	})
+
+	local tabListLayout = self.TabHolder:FindFirstChildOfClass("UIListLayout")
+	tabListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		self.TabHolder.CanvasSize = UDim2.new(0, 0, 0, tabListLayout.AbsoluteContentSize.Y + 16)
+	end)
 
 	self.Pages = Create("Frame", {
 		Size = UDim2.new(1, -(pagesOffsetX + 10), 1, -16),
